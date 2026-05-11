@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Internships Finder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0f1e;
+            --surface: #111827;
+            --surface2: #1a2236;
+            --border: #1f2d45;
+            --accent: #00d4ff;
+            --accent2: #7c3aed;
+            --accent3: #10b981;
+            --warn: #f59e0b;
+            --danger: #ef4444;
+            --text: #e2e8f0;
+            --text2: #94a3b8;
+            --text3: #64748b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(10,15,30,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center;
+            padding: 0 2rem; height: 64px; gap: 2rem;
+        }
+        .nav-logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800; font-size: 1.2rem;
+            color: var(--accent); white-space: nowrap;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .nav-logo span { color: var(--text); }
+        .nav-links { display: flex; gap: 0.25rem; flex: 1; }
+        .nav-btn {
+            background: none; border: none; color: var(--text2);
+            font-family: 'Inter', sans-serif; font-size: 0.875rem; font-weight: 500;
+            padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover { color: var(--text); background: var(--surface2); }
+        .nav-btn.active { color: var(--accent); background: rgba(0,212,255,0.1); }
+
+        /* PAGES */
+        .page { display: none; padding: 80px 0 2rem; min-height: 100vh; }
+        .page.active { display: block; }
+
+        /* HERO */
+        .hero {
+            background: url('images/hero-bg.jpg') center/cover no-repeat;
+            padding: 0; text-align: left; position: relative; overflow: hidden; min-height: 500px;
+        }
+        .hero::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.2) 100%);
+            z-index: 1;
+        }
+        .hero-content {
+            position: absolute; top: 50%; left: 50px; transform: translateY(-50%);
+            z-index: 2; color: #333; max-width: 500px;
+        }
+        .hero-logo {
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2.5rem;
+            margin-bottom: 1rem; color: #0066cc; text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+        .hero-subtitle {
+            font-size: 1.2rem; margin-bottom: 2rem; color: #333; opacity: 0.9;
+        }
+        .hero-blue-section {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(135deg, #0066cc 0%, #004499 100%);
+            padding: 2rem 3rem; z-index: 2;
+        }
+        .hero-blue-title {
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.8rem;
+            color: white; margin-bottom: 0.5rem;
+        }
+        .hero-blue-subtitle {
+            color: rgba(255,255,255,0.9); font-size: 1rem;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.25);
+            color: var(--accent); font-size: 0.8rem; font-weight: 600;
+            padding: 0.375rem 1rem; border-radius: 100px; margin-bottom: 2rem;
+            letter-spacing: 0.05em; text-transform: uppercase;
+        }
+        .hero h1 {
+            font-family: 'Syne', sans-serif; font-weight: 800;
+            font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.1;
+            margin-bottom: 1.5rem; position: relative; z-index: 2;
+        }
+        .hero h1 em { color: var(--accent); font-style: normal; }
+        .hero p { color: var(--text2); font-size: 1.125rem; max-width: 540px; margin: 0 auto 2.5rem; position: relative; z-index: 2; }
+        .hero-badge { position: relative; z-index: 2; }
+        .search-bar { position: relative; z-index: 2; }
+
+        /* SEARCH BAR */
+        .search-bar {
+            display: flex; gap: 0.75rem; max-width: 700px; margin: 0 auto;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px; padding: 0.75rem; position: relative;
+        }
+        .search-bar input, .search-bar select {
+            flex: 1; background: none; border: none; color: var(--text);
+            font-family: 'Inter', sans-serif; font-size: 0.9rem;
+            padding: 0.5rem 1rem; outline: none;
+        }
+        .search-bar select option { background: var(--surface); }
+        .search-bar input::placeholder { color: var(--text3); }
+        .btn-search {
+            background: var(--accent); color: #000; border: none;
+            font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.875rem;
+            padding: 0.625rem 1.5rem; border-radius: 10px; cursor: pointer;
+            transition: all 0.2s; white-space: nowrap;
+        }
+        .btn-search:hover { background: #33dcff; transform: translateY(-1px); }
+
+        /* STATS STRIP */
+        .stats-strip {
+            display: flex; justify-content: center; gap: 3rem;
+            padding: 2.5rem 2rem; border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .stat { text-align: center; }
+        .stat-num {
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2rem;
+            color: var(--accent);
+        }
+        .stat-label { font-size: 0.8rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; }
+
+        /* SECTION */
+        .section { padding: 3rem 2rem; max-width: 1200px; margin: 0 auto; }
+        .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+        .section-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.4rem; }
+        .btn-outline {
+            background: none; border: 1px solid var(--border); color: var(--text2);
+            font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 500;
+            padding: 0.4rem 1rem; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* CARDS GRID */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }
+
+        /* INTERNSHIP CARD */
+        .card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px; padding: 1.5rem; cursor: pointer;
+            transition: all 0.25s; position: relative; overflow: hidden;
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transform: scaleX(0); transition: transform 0.3s; transform-origin: left;
+        }
+        .card:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+        .card:hover::before { transform: scaleX(1); }
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; }
+        .card-company { font-size: 0.8rem; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+        .badge {
+            font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.625rem;
+            border-radius: 100px; display: inline-flex; align-items: center; gap: 0.25rem;
+        }
+        .badge-paid { background: rgba(16,185,129,0.15); color: var(--accent3); border: 1px solid rgba(16,185,129,0.25); }
+        .badge-free { background: rgba(100,116,139,0.15); color: var(--text3); border: 1px solid var(--border); }
+        .badge-open { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.2); }
+        .badge-pending { background: rgba(245,158,11,0.1); color: var(--warn); border: 1px solid rgba(245,158,11,0.2); }
+        .badge-accepted { background: rgba(16,185,129,0.1); color: var(--accent3); border: 1px solid rgba(16,185,129,0.2); }
+        .badge-rejected { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid rgba(239,68,68,0.2); }
+        .card h3 { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .card-meta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.75rem 0; }
+        .meta-item { font-size: 0.8rem; color: var(--text2); display: flex; align-items: center; gap: 0.3rem; }
+        .card-desc { font-size: 0.85rem; color: var(--text2); line-height: 1.6; margin-bottom: 1rem;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+        .deadline { font-size: 0.75rem; color: var(--text3); }
+        .btn-apply {
+            background: linear-gradient(135deg, var(--accent), #0099cc); color: #000;
+            border: none; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.8rem;
+            padding: 0.5rem 1.25rem; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-apply:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(0,212,255,0.3); }
+
+        /* FILTER BAR */
+        .filter-bar {
+            display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;
+        }
+        .filter-chip {
+            background: var(--surface); border: 1px solid var(--border);
+            color: var(--text2); font-size: 0.8rem; padding: 0.375rem 0.875rem;
+            border-radius: 100px; cursor: pointer; transition: all 0.2s;
+        }
+        .filter-chip:hover, .filter-chip.active {
+            border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.08);
+        }
+
+        /* ADVANCED SEARCH */
+        .advanced-search-panel {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;
+            animation: slideDown 0.3s ease-out;
+        }
+        .search-form {
+            display: grid; gap: 1rem;
+        }
+        .advanced-search-panel.hidden {
+            display: none;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex; gap: 0.5rem; margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .tab-btn {
+            background: none; border: none;
+            color: var(--text2); font-size: 0.9rem; font-weight: 600;
+            padding: 0.75rem 1rem; border-radius: 8px 8px 0 0;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .tab-btn:hover {
+            color: var(--text1); background: rgba(0,212,255,0.05);
+        }
+        .tab-btn.active {
+            color: var(--accent); background: rgba(0,212,255,0.1);
+            border-bottom: 2px solid var(--accent);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 200;
+            background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center; padding: 1rem;
+        }
+        .modal-overlay.hidden { display: none; }
+        .modal {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 20px; width: 100%; max-width: 600px;
+            max-height: 90vh; overflow-y: auto; padding: 2rem;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; }
+        .modal-header h2 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; }
+        .btn-close {
+            background: var(--surface2); border: 1px solid var(--border); color: var(--text2);
+            width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 1.2rem;
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .btn-close:hover { color: var(--text); }
+
+        /* FORM */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text2); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .form-input, .form-select, .form-textarea {
+            width: 100%; background: var(--surface2); border: 1px solid var(--border);
+            color: var(--text); font-family: 'Inter', sans-serif; font-size: 0.9rem;
+            padding: 0.75rem 1rem; border-radius: 10px; outline: none; transition: border 0.2s;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+        .form-select option { background: var(--surface); }
+        .form-textarea { resize: vertical; min-height: 120px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .form-check { display: flex; align-items: center; gap: 0.5rem; }
+        .form-check input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+        /* BUTTONS */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #0099cc); color: #000;
+            border: none; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.9rem;
+            padding: 0.75rem 2rem; border-radius: 10px; cursor: pointer; transition: all 0.2s; width: 100%;
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,212,255,0.35); }
+        .btn-danger {
+            background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3);
+            color: var(--danger); font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 600;
+            padding: 0.4rem 1rem; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-danger:hover { background: rgba(239,68,68,0.25); }
+        .btn-success {
+            background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3);
+            color: var(--accent3); font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 600;
+            padding: 0.4rem 1rem; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-success:hover { background: rgba(16,185,129,0.25); }
+
+        /* TABLE */
+        .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: var(--surface2); padding: 0.875rem 1rem; text-align: left;
+            font-size: 0.75rem; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; }
+        td { padding: 1rem; border-top: 1px solid var(--border); font-size: 0.875rem; vertical-align: middle; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        /* TOAST */
+        .toast-container { position: fixed; top: 80px; right: 1.5rem; z-index: 300; display: flex; flex-direction: column; gap: 0.5rem; }
+        .toast {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 10px; padding: 0.875rem 1.25rem; font-size: 0.875rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3); animation: slideIn 0.3s ease;
+            max-width: 320px; display: flex; align-items: center; gap: 0.75rem;
+        }
+        .toast.success { border-left: 3px solid var(--accent3); }
+        .toast.error { border-left: 3px solid var(--danger); }
+        .toast.info { border-left: 3px solid var(--accent); }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* DETAIL VIEW */
+        .detail-header { padding: 2rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 1.5rem; }
+        .detail-title { font-family: 'Syne', sans-serif; font-size: 1.75rem; font-weight: 800; margin-bottom: 0.75rem; }
+        .detail-company { color: var(--accent); font-weight: 600; font-size: 1rem; margin-bottom: 1rem; }
+        .detail-body { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; }
+        .detail-section { margin-bottom: 1.5rem; }
+        .detail-section h4 { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.625rem; }
+        .detail-section p { color: var(--text); line-height: 1.7; font-size: 0.9rem; }
+
+        /* EMPTY STATE */
+        .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text3); }
+        .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+        .empty-state h3 { font-family: 'Syne', sans-serif; color: var(--text2); margin-bottom: 0.5rem; }
+
+        /* LOADING */
+        .loading { display: flex; justify-content: center; align-items: center; padding: 3rem; }
+        .spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .btn-back {
+            background: none; border: 1px solid var(--border); color: var(--text2);
+            font-family: 'Inter', sans-serif; font-size: 0.875rem; padding: 0.5rem 1rem;
+            border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;
+            margin-bottom: 1.5rem; transition: all 0.2s;
+        }
+        .btn-back:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* STATUS SELECT */
+        .status-select {
+            background: var(--surface2); border: 1px solid var(--border);
+            color: var(--text); font-family: 'Inter', sans-serif; font-size: 0.8rem;
+            padding: 0.3rem 0.6rem; border-radius: 6px; cursor: pointer;
+        }
+
+        @media (max-width: 640px) {
+            .cards-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .stats-strip { gap: 1.5rem; flex-wrap: wrap; }
+            .search-bar { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-logo">🎯 <span>Internships</span>Finder</div>
+    <div class="nav-links">
+        <button class="nav-btn active" onclick="showPage('home')">Home</button>
+        <button class="nav-btn" onclick="showPage('internships')">Internships</button>
+        <button class="nav-btn" onclick="showPage('students')">Students</button>
+        <button class="nav-btn" onclick="showPage('companies')">Companies</button>
+        <button class="nav-btn" onclick="showPage('applications')">Applications</button>
+        <button class="nav-btn" onclick="showPage('myApplications')">My Applications</button>
+        <button class="nav-btn" onclick="showPage('companyDashboard')">Company Dashboard</button>
+        <button class="nav-btn" onclick="showPage('adminDashboard')">Admin Dashboard</button>
+        <button class="nav-btn" onclick="showPage('post')">Post Job</button>
+        <button class="nav-btn" onclick="showPage('login')">Login</button>
+        <button class="nav-btn" onclick="showPage('register')">Register</button>
+    </div>
+</nav>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===================== HOME PAGE ===================== -->
+<div class="page" id="page-home">
+    <div class="hero">
+        <div class="hero-content">
+            <div class="hero-logo"> Internships</div>
+            <div class="hero-subtitle">Find Your Dream Career</div>
+        </div>
+        
+    </div>
+    <div class="stats-strip">
+        <div class="stat"><div class="stat-num" id="statInternships">-</div><div class="stat-label">Open Positions</div></div>
+        <div class="stat"><div class="stat-num" id="statStudents">-</div><div class="stat-label">Students</div></div>
+        <div class="stat"><div class="stat-num" id="statCompanies">-</div><div class="stat-label">Companies</div></div>
+        <div class="stat"><div class="stat-num" id="statApplications">-</div><div class="stat-label">Applications</div></div>
+    </div>
+    <div class="section">
+        <div class="section-header">
+            <div class="section-title">Featured Internships</div>
+            <button class="btn-outline" onclick="showPage('internships')">View All →</button>
+        </div>
+        <div class="cards-grid" id="featuredCards">
+            <div class="loading"><div class="spinner"></div></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== INTERNSHIPS PAGE ===================== -->
+<div class="page" id="page-internships">
+    <div class="section">
+        <div id="internshipDetail" class="hidden"></div>
+        <div id="internshipList">
+            <div class="section-header">
+                <div class="section-title">All Internships</div>
+                <button class="btn-outline" onclick="toggleAdvancedSearch()">🔍 Advanced Search</button>
+            </div>
+            
+            <!-- Advanced Search Panel -->
+            <div class="advanced-search-panel hidden" id="advancedSearchPanel">
+                <div class="search-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Keyword</label>
+                            <input class="form-input" id="searchKeyword" placeholder="Search by title, company, or description...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Location</label>
+                            <input class="form-input" id="searchLocation" placeholder="City or country...">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" id="searchCategory">
+                                <option value="">All Categories</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Education">Education</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Type</label>
+                            <select class="form-select" id="searchPaid">
+                                <option value="">All Types</option>
+                                <option value="true">Paid</option>
+                                <option value="false">Unpaid</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <button class="btn-primary" onclick="performAdvancedSearch()">🔍 Search</button>
+                        <button class="btn-outline" onclick="clearSearch()">✕ Clear</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Filter Chips -->
+            <div class="filter-bar" id="categoryFilters">
+                <span class="filter-chip active" onclick="filterByCategory(this,'')">All</span>
+                <span class="filter-chip" onclick="filterByCategory(this,'Technology')">Technology</span>
+                <span class="filter-chip" onclick="filterByCategory(this,'Finance')">Finance</span>
+                <span class="filter-chip" onclick="filterByCategory(this,'Engineering')">Engineering</span>
+                <span class="filter-chip" onclick="filterByCategory(this,'Marketing')">Marketing</span>
+                <span class="filter-chip" onclick="filterByCategory(this,'Healthcare')">Healthcare</span>
+                <span class="filter-chip" onclick="filterByCategory(this,'Education')">Education</span>
+            </div>
+            <div class="cards-grid" id="internshipCards">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== STUDENTS PAGE ===================== -->
+<div class="page" id="page-students">
+    <div class="section">
+        <div class="section-header">
+            <div class="section-title">Students</div>
+            <button class="btn-outline" onclick="openModal('studentModal')">+ Register Student</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Name</th><th>University</th><th>Major</th><th>Year</th><th>Skills</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="studentsTable"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== COMPANIES PAGE ===================== -->
+<div class="page" id="page-companies">
+    <div class="section">
+        <div class="section-header">
+            <div class="section-title">Companies</div>
+            <button class="btn-outline" onclick="openModal('companyModal')">+ Register Company</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Company</th><th>Industry</th><th>Location</th><th>Size</th><th>Email</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="companiesTable"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== APPLICATIONS PAGE ===================== -->
+<div class="page" id="page-applications">
+    <div class="section">
+        <div class="section-header">
+            <div class="section-title">Applications</div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Student</th><th>Internship</th><th>Company</th><th>Applied</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="applicationsTable"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== MY APPLICATIONS PAGE ===================== -->
+<div class="page" id="page-myApplications">
+    <div class="section">
+        <div class="section-header">
+            <div class="section-title">My Applications</div>
+        </div>
+        <div class="cards-grid" id="myApplicationsCards">
+            <div class="loading"><div class="spinner"></div></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== COMPANY DASHBOARD PAGE ===================== -->
+<div class="page" id="page-companyDashboard">
+    <div class="section">
+        <div class="section-header">
+            <div class="section-title">Company Dashboard</div>
+        </div>
+        
+        <!-- Dashboard Stats -->
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 2rem;">
+            <div class="stat-card">
+                <div class="stat-number" id="companyPostedInternships">0</div>
+                <div class="stat-label">Posted Internships</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="companyTotalApplications">0</div>
+                <div class="stat-label">Total Applications</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="companyPendingApplications">0</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="companyAcceptedApplications">0</div>
+                <div class="stat-label">Accepted</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showCompanyTab('internships')">My Internships</button>
+            <button class="tab-btn" onclick="showCompanyTab('applications')">Applications</button>
+        </div>
+
+        <!-- My Internships Tab -->
+        <div class="tab-content active" id="companyInternshipsTab">
+            <div class="cards-grid" id="companyInternshipsCards">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+
+        <!-- Applications Tab -->
+        <div class="tab-content" id="companyApplicationsTab">
+            <div class="cards-grid" id="companyApplicationsCards">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== ADMIN DASHBOARD PAGE ===================== -->
+<div class="page" id="page-adminDashboard">
+    <div class="section">
+        <div class="section-header">
+            <div class="section-title">Admin Dashboard</div>
+        </div>
+        
+        <!-- System Overview Stats -->
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 2rem;">
+            <div class="stat-card">
+                <div class="stat-number" id="adminTotalInternships">0</div>
+                <div class="stat-label">Total Internships</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="adminTotalStudents">0</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="adminTotalCompanies">0</div>
+                <div class="stat-label">Total Companies</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="adminTotalApplications">0</div>
+                <div class="stat-label">Total Applications</div>
+            </div>
+        </div>
+
+        <!-- Application Status Stats -->
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 2rem;">
+            <div class="stat-card">
+                <div class="stat-number" id="adminPendingApplications">0</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="adminAcceptedApplications">0</div>
+                <div class="stat-label">Accepted</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="adminRejectedApplications">0</div>
+                <div class="stat-label">Rejected</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="adminOpenInternships">0</div>
+                <div class="stat-label">Open Internships</div>
+            </div>
+        </div>
+
+        <!-- Admin Actions -->
+        <div class="admin-actions" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+            <button class="btn-primary" onclick="exportData('students')">📊 Export Students</button>
+            <button class="btn-primary" onclick="exportData('companies')">🏢 Export Companies</button>
+            <button class="btn-primary" onclick="exportData('internships')">💼 Export Internships</button>
+            <button class="btn-primary" onclick="exportData('applications')">📋 Export Applications</button>
+            <button class="btn-outline" onclick="showSystemLogs()">📄 System Logs</button>
+            <button class="btn-outline" onclick="clearCache()">🔄 Clear Cache</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showAdminTab('overview')">Overview</button>
+            <button class="tab-btn" onclick="showAdminTab('users')">Users</button>
+            <button class="tab-btn" onclick="showAdminTab('internships')">Internships</button>
+            <button class="tab-btn" onclick="showAdminTab('applications')">Applications</button>
+            <button class="tab-btn" onclick="showAdminTab('analytics')">Analytics</button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div class="tab-content active" id="adminOverviewTab">
+            <div class="admin-overview">
+                <h3>Recent Activity</h3>
+                <div class="activity-list" id="recentActivity">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div class="tab-content" id="adminUsersTab">
+            <div class="admin-users">
+                <h3>User Management</h3>
+                <div class="user-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                    <div class="stat-card">
+                        <div class="stat-number" id="adminUserCount">0</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="adminStudentCount">0</div>
+                        <div class="stat-label">Students</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="adminCompanyCount">0</div>
+                        <div class="stat-label">Companies</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="adminAdminCount">0</div>
+                        <div class="stat-label">Admins</div>
+                    </div>
+                </div>
+                <div class="user-list" id="userList">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Internships Tab -->
+        <div class="tab-content" id="adminInternshipsTab">
+            <div class="admin-internships">
+                <h3>Internship Management</h3>
+                <div class="cards-grid" id="adminInternshipsCards">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Applications Tab -->
+        <div class="tab-content" id="adminApplicationsTab">
+            <div class="admin-applications">
+                <h3>Application Management</h3>
+                <div class="cards-grid" id="adminApplicationsCards">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div class="tab-content" id="adminAnalyticsTab">
+            <div class="admin-analytics">
+                <h3>System Analytics</h3>
+                <div class="analytics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+                    <div class="analytics-card">
+                        <h4>Application Trends</h4>
+                        <div class="chart-placeholder" style="height: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text3);">
+                            📈 Application trends chart
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h4>Popular Categories</h4>
+                        <div class="chart-placeholder" style="height: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text3);">
+                            🏷️ Category distribution
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h4>User Activity</h4>
+                        <div class="chart-placeholder" style="height: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text3);">
+                            👥 User activity metrics
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h4>Success Rate</h4>
+                        <div class="chart-placeholder" style="height: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text3);">
+                            ✅ Application success rate
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== POST JOB PAGE ===================== -->
+<div class="page" id="page-post">
+    <div class="section" style="max-width:700px;">
+        <div class="section-title" style="margin-bottom:2rem;">Post an Internship</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Job Title *</label>
+                    <input class="form-input" id="postTitle" placeholder="e.g. Software Developer Intern">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Company Name *</label>
+                    <input class="form-input" id="postCompany" placeholder="Your company name">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Location *</label>
+                    <input class="form-input" id="postLocation" placeholder="e.g. Kigali, Rwanda">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category *</label>
+                    <select class="form-select" id="postCategory">
+                        <option value="">Select category</option>
+                        <option>Technology</option>
+                        <option>Finance</option>
+                        <option>Engineering</option>
+                        <option>Marketing</option>
+                        <option>Healthcare</option>
+                        <option>Education</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Duration</label>
+                    <input class="form-input" id="postDuration" placeholder="e.g. 3 months">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Deadline</label>
+                    <input class="form-input" type="date" id="postDeadline">
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="form-check" style="margin-bottom:0.75rem;">
+                    <input type="checkbox" id="postPaid" onchange="toggleStipend()">
+                    <label for="postPaid" style="font-size:0.9rem;cursor:pointer;">This is a paid internship</label>
+                </div>
+                <div id="stipendField" style="display:none;">
+                    <label class="form-label">Monthly Stipend (RWF)</label>
+                    <input class="form-input" id="postStipend" type="number" placeholder="e.g. 150000">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description *</label>
+                <textarea class="form-textarea" id="postDescription" placeholder="Describe the internship role, responsibilities, and what the intern will learn..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Requirements</label>
+                <textarea class="form-textarea" id="postRequirements" style="min-height:80px" placeholder="e.g. Computer Science student, knowledge of Python, teamwork skills..."></textarea>
+            </div>
+            <button class="btn-primary" onclick="postInternship()">🚀 Post Internship</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== LOGIN PAGE ===================== -->
+<div class="page active" id="page-login">
+    <div class="section" style="max-width:400px; margin: 80px auto;">
+        <div class="section-title" style="margin-bottom:2rem; text-align:center;">Login</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;">
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input class="form-input" id="loginUsername" placeholder="Enter your username">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input class="form-input" type="password" id="loginPassword" placeholder="Enter your password">
+            </div>
+            <button class="btn-primary" onclick="login()">Login</button>
+            <p style="text-align:center; margin-top:1rem; color:var(--text2);">
+                Don't have an account? <a href="#" onclick="showPage('register')" style="color:var(--accent);">Register here</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== REGISTER PAGE ===================== -->
+<div class="page" id="page-register">
+    <div class="section" style="max-width:500px; margin: 80px auto;">
+        <div class="section-title" style="margin-bottom:2rem; text-align:center;">Register</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">First Name</label>
+                    <input class="form-input" id="regFirstName" placeholder="First name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Last Name</label>
+                    <input class="form-input" id="regLastName" placeholder="Last name">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Username *</label>
+                <input class="form-input" id="regUsername" placeholder="Choose a username">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email *</label>
+                <input class="form-input" type="email" id="regEmail" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password *</label>
+                <input class="form-input" type="password" id="regPassword" placeholder="Create a password">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Role</label>
+                <select class="form-select" id="regRole">
+                    <option value="STUDENT">Student</option>
+                    <option value="COMPANY">Company</option>
+                    <option value="ADMIN">Admin</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="register()">Register</button>
+            <p style="text-align:center; margin-top:1rem; color:var(--text2);">
+                Already have an account? <a href="#" onclick="showPage('login')" style="color:var(--accent);">Login here</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== APPLY MODAL ===================== -->
+<div class="modal-overlay hidden" id="applyModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Apply for Internship</h2>
+            <button class="btn-close" onclick="closeModal('applyModal')">✕</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Your Student ID</label>
+            <input class="form-input" id="applyStudentId" type="number" placeholder="Enter your student ID">
+            <small style="color:var(--text3);font-size:0.75rem;margin-top:0.25rem;display:block">Don't have one? Register first in the Students tab.</small>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Cover Letter</label>
+            <textarea class="form-textarea" id="applyCoverLetter" placeholder="Tell us why you're the perfect candidate for this role..."></textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Attach Document (Optional)</label>
+            <input class="form-input" type="file" id="applyDocument" accept=".pdf,.doc,.docx,.txt">
+            <small style="color:var(--text3);font-size:0.75rem;margin-top:0.25rem;display:block">Upload your CV, resume, or any relevant document (PDF, DOC, DOCX, TXT)</small>
+        </div>
+        <input type="hidden" id="applyInternshipId">
+        <button class="btn-primary" onclick="submitApplication()">Submit Application</button>
+    </div>
+</div>
+
+<!-- ===================== STUDENT MODAL ===================== -->
+<div class="modal-overlay hidden" id="studentModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Register as Student</h2>
+            <button class="btn-close" onclick="closeModal('studentModal')">✕</button>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">First Name *</label>
+                <input class="form-input" id="sFirstName" placeholder="First name">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Last Name *</label>
+                <input class="form-input" id="sLastName" placeholder="Last name">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Email *</label>
+                <input class="form-input" id="sEmail" type="email" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input class="form-input" id="sPhone" placeholder="+250 7XX XXX XXX">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">University *</label>
+                <input class="form-input" id="sUniversity" placeholder="e.g. University of Rwanda">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Major</label>
+                <input class="form-input" id="sMajor" placeholder="e.g. Computer Science">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Year of Study</label>
+            <select class="form-select" id="sYear">
+                <option value="">Select year</option>
+                <option>1st Year</option>
+                <option>2nd Year</option>
+                <option>3rd Year</option>
+                <option>4th Year</option>
+                <option>Masters</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Skills</label>
+            <input class="form-input" id="sSkills" placeholder="e.g. Java, Python, Excel, Communication">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Bio</label>
+            <textarea class="form-textarea" style="min-height:80px" id="sBio" placeholder="Tell companies about yourself..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="registerStudent()">Register</button>
+    </div>
+</div>
+
+<!-- ===================== COMPANY MODAL ===================== -->
+<div class="modal-overlay hidden" id="companyModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Register Company</h2>
+            <button class="btn-close" onclick="closeModal('companyModal')">✕</button>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Company Name *</label>
+                <input class="form-input" id="cName" placeholder="Company name">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email *</label>
+                <input class="form-input" id="cEmail" type="email" placeholder="hr@company.com">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Industry</label>
+                <select class="form-select" id="cIndustry">
+                    <option value="">Select industry</option>
+                    <option>Technology</option>
+                    <option>Finance</option>
+                    <option>Healthcare</option>
+                    <option>Energy</option>
+                    <option>Education</option>
+                    <option>Agriculture</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Size</label>
+                <select class="form-select" id="cSize">
+                    <option value="">Select size</option>
+                    <option value="STARTUP">Startup (1-10)</option>
+                    <option value="SMALL">Small (10-50)</option>
+                    <option value="MEDIUM">Medium (50-200)</option>
+                    <option value="LARGE">Large (200+)</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Location</label>
+                <input class="form-input" id="cLocation" placeholder="e.g. Kigali, Rwanda">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Website</label>
+                <input class="form-input" id="cWebsite" placeholder="www.company.com">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">About the Company</label>
+            <textarea class="form-textarea" style="min-height:80px" id="cDesc" placeholder="Tell students about your company..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="registerCompany()">Register Company</button>
+    </div>
+</div>
+
+<!-- ===================== EDIT INTERNSHIP MODAL ===================== -->
+<div class="modal-overlay hidden" id="editInternshipModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Edit Internship</h2>
+            <button class="modal-close" onclick="closeEditInternshipModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Job Title</label>
+                <input type="text" class="form-input" id="editTitle" placeholder="e.g. Software Developer Intern">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Company</label>
+                <input type="text" class="form-input" id="editCompany" placeholder="e.g. TechRwanda Ltd">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Location</label>
+                <input type="text" class="form-input" id="editLocation" placeholder="e.g. Kigali, Rwanda">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-input" id="editCategory">
+                    <option value="">Select Category</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Marketing">Marketing</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Education">Education</option>
+                    <option value="Engineering">Engineering</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Duration</label>
+                <input type="text" class="form-input" id="editDuration" placeholder="e.g. 3 months">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Requirements</label>
+                <textarea class="form-textarea" id="editRequirements" placeholder="List the required skills and qualifications..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea class="form-textarea" id="editDescription" placeholder="Describe the internship role and responsibilities..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Deadline</label>
+                <input type="date" class="form-input" id="editDeadline">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Stipend (RWF)</label>
+                <input type="number" class="form-input" id="editStipend" placeholder="e.g. 150000">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Paid Internship</label>
+                <select class="form-input" id="editPaid">
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Status</label>
+                <select class="form-input" id="editStatus">
+                    <option value="OPEN">Open</option>
+                    <option value="CLOSED">Closed</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-outline" onclick="closeEditInternshipModal()">Cancel</button>
+            <button class="btn-primary" onclick="updateInternship()">Update Internship</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API = 'http://localhost:8080/api';
+let currentCategory = '';
+
+// ===================== NAVIGATION =====================
+function showPage(name) {
+    // Check authentication for protected pages
+    const protectedPages = ['internships', 'students', 'companies', 'applications', 'post'];
+    if (protectedPages.includes(name) && !currentUser) {
+        toast('Please login to access this feature', 'info');
+        showPage('login');
+        return;
+    }
+
+    // Role-based access control
+    if (currentUser) {
+        if (name === 'post' && currentUser.role !== 'COMPANY' && currentUser.role !== 'ADMIN') {
+            toast('Only companies and admins can post internships', 'error');
+            return;
+        }
+        if (name === 'students' && currentUser.role !== 'ADMIN') {
+            toast('Only admins can view all students', 'error');
+            return;
+        }
+        if (name === 'companies' && currentUser.role !== 'ADMIN') {
+            toast('Only admins can view all companies', 'error');
+            return;
+        }
+        if (name === 'applications' && currentUser.role !== 'ADMIN' && currentUser.role !== 'COMPANY') {
+            toast('Only admins and companies can view applications', 'error');
+            return;
+        }
+        if (name === 'myApplications' && currentUser.role !== 'STUDENT') {
+            toast('Only students can view their own applications', 'error');
+            return;
+        }
+        if (name === 'companyDashboard' && currentUser.role !== 'COMPANY' && currentUser.role !== 'ADMIN') {
+            toast('Only companies and admins can access the company dashboard', 'error');
+            return;
+        }
+        if (name === 'adminDashboard' && currentUser.role !== 'ADMIN') {
+            toast('Only admins can access the admin dashboard', 'error');
+            return;
+        }
+    }
+
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.querySelectorAll('.nav-btn')[['home','internships','students','companies','applications','myApplications','companyDashboard','adminDashboard','post','login','register'].indexOf(name)].classList.add('active');
+
+    // Show internship list if going to internships
+    if (name === 'internships') {
+        document.getElementById('internshipDetail').classList.add('hidden');
+        document.getElementById('internshipList').style.display = '';
+    }
+
+    const loaders = { internships: loadInternships, students: loadStudents, companies: loadCompanies, applications: loadApplications, myApplications: loadMyApplications, companyDashboard: loadCompanyDashboard, adminDashboard: loadAdminDashboard, home: loadHome };
+    if (loaders[name]) loaders[name]();
+}
+
+// ===================== HOME =====================
+async function loadHome() {
+    try {
+        const stats = await fetch(API + '/dashboard/stats').then(r => r.json());
+        document.getElementById('statInternships').textContent = stats.openInternships || 0;
+        document.getElementById('statStudents').textContent = stats.totalStudents || 0;
+        document.getElementById('statCompanies').textContent = stats.totalCompanies || 0;
+        document.getElementById('statApplications').textContent = stats.totalApplications || 0;
+
+        const internships = await fetch(API + '/internships/open').then(r => r.json());
+        const featured = internships.slice(0, 3);
+        renderCards(featured, 'featuredCards', true);
+    } catch(e) {
+        document.getElementById('featuredCards').innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><h3>Cannot connect to server</h3><p>Make sure the Spring Boot app is running on port 8080</p></div>';
+    }
+}
+
+function homeSearch() {
+    const keyword = document.getElementById('homeSearch').value;
+    const category = document.getElementById('homeCategory').value;
+    showPage('internships');
+    setTimeout(() => searchInternships(keyword, category), 100);
+}
+
+// ===================== INTERNSHIPS =====================
+async function loadInternships(keyword='', category='', location='', paid=null) {
+    document.getElementById('internshipCards').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    try {
+        let url = API + '/internships/search?';
+        if (keyword) url += 'keyword=' + encodeURIComponent(keyword) + '&';
+        if (category) url += 'category=' + encodeURIComponent(category) + '&';
+        if (location) url += 'location=' + encodeURIComponent(location) + '&';
+        if (paid !== null) url += 'paid=' + paid;
+        
+        const data = await fetch(url).then(r => r.json());
+        renderCards(data, 'internshipCards', false);
+    } catch(e) {
+        document.getElementById('internshipCards').innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><h3>Error loading internships</h3></div>';
+    }
+}
+
+function searchInternships(keyword, category) {
+    loadInternships(keyword, category);
+}
+
+function toggleAdvancedSearch() {
+    const panel = document.getElementById('advancedSearchPanel');
+    panel.classList.toggle('hidden');
+}
+
+function performAdvancedSearch() {
+    const keyword = document.getElementById('searchKeyword').value;
+    const location = document.getElementById('searchLocation').value;
+    const category = document.getElementById('searchCategory').value;
+    const paid = document.getElementById('searchPaid').value;
+    
+    // Convert paid to boolean or null
+    const paidFilter = paid === '' ? null : paid === 'true';
+    
+    loadInternships(keyword, category, location, paidFilter);
+}
+
+function clearSearch() {
+    document.getElementById('searchKeyword').value = '';
+    document.getElementById('searchLocation').value = '';
+    document.getElementById('searchCategory').value = '';
+    document.getElementById('searchPaid').value = '';
+    
+    // Reset filter chips
+    document.querySelectorAll('.filter-chip').forEach(chip => chip.classList.remove('active'));
+    document.querySelector('.filter-chip').classList.add('active');
+    
+    // Load all internships
+    loadInternships();
+}
+
+function filterByCategory(el, cat) {
+    currentCategory = cat;
+    document.querySelectorAll('#categoryFilters .filter-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    loadInternships('', cat);
+}
+
+async function loadMyApplications() {
+    document.getElementById('myApplicationsCards').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    try {
+        // Need to find student ID by username since User and Student are different entities
+        const studentResponse = await fetch(API + '/students/username/' + currentUser.username).then(r => r.json());
+        if (studentResponse.error) {
+            document.getElementById('myApplicationsCards').innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><h3>Student profile not found</h3><p>Please register as a student first</p></div>';
+            return;
+        }
+        
+        const applications = await fetch(API + '/applications/student/' + studentResponse.id).then(r => r.json());
+        renderMyApplications(applications);
+    } catch(e) {
+        document.getElementById('myApplicationsCards').innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><h3>Error loading applications</h3></div>';
+    }
+}
+
+function renderMyApplications(applications) {
+    const container = document.getElementById('myApplicationsCards');
+    if (!applications.length) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">📋</div><h3>No applications found</h3><p>You haven\'t applied to any internships yet</p></div>';
+        return;
+    }
+    
+    container.innerHTML = applications.map(app => `
+        <div class="card">
+            <div class="card-top">
+                <div class="card-company">${app.internship.company}</div>
+                <span class="badge badge-${app.status.toLowerCase()}">${app.status}</span>
+            </div>
+            <h3>${app.internship.title}</h3>
+            <div class="card-meta">
+                <span class="meta-item">📍 ${app.internship.location}</span>
+                <span class="meta-item">📅 Applied: ${new Date(app.appliedDate).toLocaleDateString()}</span>
+                ${app.documentName ? `<span class="meta-item">📎 ${app.documentName}</span>` : ''}
+            </div>
+            <div class="card-desc">${app.internship.description || ''}</div>
+            <div class="card-footer">
+                <div class="deadline">Status: ${app.status}</div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn-apply" onclick="viewApplicationDetail(${app.id})">View Details</button>
+                    ${app.documentName ? `<button class="btn-outline" onclick="downloadDocument(${app.id})">📥 Download</button>` : ''}
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function downloadDocument(applicationId) {
+    window.open(API + '/applications/download/' + applicationId, '_blank');
+}
+
+async function loadCompanyDashboard() {
+    // Load dashboard stats
+    try {
+        const stats = await fetch(API + '/dashboard/company/stats').then(r => r.json());
+        document.getElementById('companyPostedInternships').textContent = stats.postedInternships || 0;
+        document.getElementById('companyTotalApplications').textContent = stats.totalApplications || 0;
+        document.getElementById('companyPendingApplications').textContent = stats.pendingApplications || 0;
+        document.getElementById('companyAcceptedApplications').textContent = stats.acceptedApplications || 0;
+    } catch(e) {
+        console.error('Error loading company stats:', e);
+    }
+    
+    // Load company internships
+    loadCompanyInternships();
+}
+
+async function loadCompanyInternships() {
+    document.getElementById('companyInternshipsCards').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    try {
+        // For now, load all internships. Later we'll filter by company
+        const internships = await fetch(API + '/internships').then(r => r.json());
+        renderCompanyInternships(internships);
+    } catch(e) {
+        document.getElementById('companyInternshipsCards').innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><h3>Error loading internships</h3></div>';
+    }
+}
+
+async function loadCompanyApplications() {
+    document.getElementById('companyApplicationsCards').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    try {
+        // For now, load all applications. Later we'll filter by company
+        const applications = await fetch(API + '/applications').then(r => r.json());
+        renderCompanyApplications(applications);
+    } catch(e) {
+        document.getElementById('companyApplicationsCards').innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><h3>Error loading applications</h3></div>';
+    }
+}
+
+function renderCompanyInternships(internships) {
+    const container = document.getElementById('companyInternshipsCards');
+    if (!internships.length) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">📋</div><h3>No internships posted</h3><p>Start by posting your first internship</p></div>';
+        return;
+    }
+    
+    container.innerHTML = internships.map(i => `
+        <div class="card">
+            <div class="card-top">
+                <div class="card-company">${i.company}</div>
+                <span class="badge ${i.status === 'OPEN' ? 'badge-open' : 'badge-closed'}">${i.status}</span>
+            </div>
+            <h3>${i.title}</h3>
+            <div class="card-meta">
+                <span class="meta-item">📍 ${i.location}</span>
+                <span class="meta-item">📅 Posted: ${new Date(i.postedDate).toLocaleDateString()}</span>
+                ${i.category ? `<span class="meta-item">🏷️ ${i.category}</span>` : ''}
+            </div>
+            <div class="card-desc">${i.description || ''}</div>
+            <div class="card-footer">
+                <div class="deadline">${i.deadline ? 'Deadline: ' + new Date(i.deadline).toLocaleDateString() : 'No deadline'}</div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn-apply" onclick="viewApplications(${i.id})">View Applications</button>
+                    <button class="btn-outline" onclick="editInternship(${i.id})">Edit</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderCompanyApplications(applications) {
+    const container = document.getElementById('companyApplicationsCards');
+    if (!applications.length) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">📋</div><h3>No applications received</h3><p>Applications will appear here once students apply</p></div>';
+        return;
+    }
+    
+    container.innerHTML = applications.map(app => `
+        <div class="card">
+            <div class="card-top">
+                <div class="card-company">${app.student.firstName} ${app.student.lastName}</div>
+                <span class="badge badge-${app.status.toLowerCase()}">${app.status}</span>
+            </div>
+            <h3>${app.internship.title}</h3>
+            <div class="card-meta">
+                <span class="meta-item">👤 ${app.student.email}</span>
+                <span class="meta-item">📅 Applied: ${new Date(app.appliedDate).toLocaleDateString()}</span>
+                ${app.documentName ? `<span class="meta-item">📎 ${app.documentName}</span>` : ''}
+            </div>
+            <div class="card-desc">${app.coverLetter || ''}</div>
+            <div class="card-footer">
+                <div class="deadline">Status: ${app.status}</div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn-apply" onclick="updateApplicationStatus(${app.id}, 'ACCEPTED')">✅ Accept</button>
+                    <button class="btn-outline" onclick="updateApplicationStatus(${app.id}, 'REJECTED')">❌ Reject</button>
+                    ${app.documentName ? `<button class="btn-outline" onclick="downloadDocument(${app.id})">📥 Download</button>` : ''}
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function showCompanyTab(tab) {
+    // Update tab buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Update tab content
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    document.getElementById('company' + tab.charAt(0).toUpperCase() + tab.slice(1) + 'Tab').classList.add('active');
+    
+    // Load appropriate data
+    if (tab === 'internships') {
+        loadCompanyInternships();
+    } else if (tab === 'applications') {
+        loadCompanyApplications();
+    }
+}
+
+function updateApplicationStatus(applicationId, status) {
+    fetch(API + '/applications/' + applicationId + '/status', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: status })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            toast(data.error, 'error');
+        } else {
+            toast(`Application ${status.toLowerCase()} successfully!`, 'success');
+            loadCompanyApplications(); // Reload applications
+        }
+    })
+    .catch(error => {
+        toast('Error updating application status', 'error');
+    });
+}
+
+function renderCards(internships, containerId, isHome) {
+    const container = document.getElementById(containerId);
+    if (!internships.length) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><h3>No internships found</h3><p>Try different search terms</p></div>';
+        return;
+    }
+    container.innerHTML = internships.map(i => `
+        <div class="card" onclick="viewInternship(${i.id})">
+            <div class="card-top">
+                <div class="card-company">${i.company}</div>
+                <span class="badge ${i.paid ? 'badge-paid' : 'badge-free'}">${i.paid ? '💰 Paid' : 'Unpaid'}</span>
+            </div>
+            <h3>${i.title}</h3>
+            <div class="card-meta">
+                <span class="meta-item">📍 ${i.location}</span>
+                ${i.category ? `<span class="meta-item">🏷️ ${i.category}</span>` : ''}
+                ${i.duration ? `<span class="meta-item">⏱️ ${i.duration}</span>` : ''}
+                ${i.paid && i.stipend ? `<span class="meta-item">💵 ${i.stipend.toLocaleString()} RWF/mo</span>` : ''}
+            </div>
+            <div class="card-desc">${i.description || ''}</div>
+            <div class="card-footer">
+                <span class="deadline">${i.deadline ? '⏰ Deadline: ' + i.deadline : ''}</span>
+                <button class="btn-apply" onclick="event.stopPropagation();openApply(${i.id})">Apply Now</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function loadAdminDashboard() {
+    try {
+        // Load system stats
+        const stats = await fetch(API + '/dashboard/stats').then(r => r.json());
+        document.getElementById('adminTotalInternships').textContent = stats.totalInternships || 0;
+        document.getElementById('adminTotalStudents').textContent = stats.totalStudents || 0;
+        document.getElementById('adminTotalCompanies').textContent = stats.totalCompanies || 0;
+        document.getElementById('adminTotalApplications').textContent = stats.totalApplications || 0;
+        document.getElementById('adminPendingApplications').textContent = stats.pendingApplications || 0;
+        document.getElementById('adminAcceptedApplications').textContent = stats.acceptedApplications || 0;
+        document.getElementById('adminRejectedApplications').textContent = stats.rejectedApplications || 0;
+        document.getElementById('adminOpenInternships').textContent = stats.openInternships || 0;
+        
+        // Load user stats
+        const userStats = await fetch(API + '/users/stats').then(r => r.json());
+        document.getElementById('adminUserCount').textContent = userStats.totalUsers || 0;
+        document.getElementById('adminStudentCount').textContent = userStats.students || 0;
+        document.getElementById('adminCompanyCount').textContent = userStats.companies || 0;
+        document.getElementById('adminAdminCount').textContent = userStats.admins || 0;
+        
+        // Load recent activity
+        loadRecentActivity();
+    } catch(e) {
+        console.error('Error loading admin dashboard:', e);
+    }
+}
+
+async function loadRecentActivity() {
+    const container = document.getElementById('recentActivity');
+    try {
+        // Simulate recent activity data
+        const activities = [
+            { type: 'application', message: 'New application received for Software Developer Intern', time: '2 minutes ago' },
+            { type: 'registration', message: 'New student registration: John Doe', time: '15 minutes ago' },
+            { type: 'internship', message: 'New internship posted: Data Science Intern', time: '1 hour ago' },
+            { type: 'status', message: 'Application status updated to ACCEPTED', time: '2 hours ago' },
+            { type: 'registration', message: 'New company registration: Tech Corp', time: '3 hours ago' }
+        ];
+        
+        container.innerHTML = activities.map(activity => `
+            <div class="activity-item" style="padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <span style="color: var(--accent);">${activity.type.toUpperCase()}</span>
+                    <span style="margin-left: 0.5rem;">${activity.message}</span>
+                </div>
+                <span style="color: var(--text3); font-size: 0.8rem;">${activity.time}</span>
+            </div>
+        `).join('');
+    } catch(e) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><h3>Error loading activity</h3></div>';
+    }
+}
+
+function showAdminTab(tab) {
+    // Update tab buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Update tab content
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    document.getElementById('admin' + tab.charAt(0).toUpperCase() + tab.slice(1) + 'Tab').classList.add('active');
+    
+    // Load appropriate data
+    if (tab === 'users') {
+        loadAdminUsers();
+    } else if (tab === 'internships') {
+        loadAdminInternships();
+    } else if (tab === 'applications') {
+        loadAdminApplications();
+    }
+}
+
+async function loadAdminUsers() {
+    const container = document.getElementById('userList');
+    container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    
+    try {
+        // Simulate user data
+        const users = [
+            { id: 1, name: 'John Doe', email: 'john@example.com', role: 'STUDENT', registered: '2024-01-15' },
+            { id: 2, name: 'Jane Smith', email: 'jane@example.com', role: 'COMPANY', registered: '2024-01-20' },
+            { id: 3, name: 'Admin User', email: 'admin@example.com', role: 'ADMIN', registered: '2024-01-01' }
+        ];
+        
+        container.innerHTML = users.map(user => `
+            <div class="card" style="margin-bottom: 1rem;">
+                <div class="card-top">
+                    <div class="card-company">${user.name}</div>
+                    <span class="badge badge-${user.role.toLowerCase()}">${user.role}</span>
+                </div>
+                <div class="card-meta">
+                    <span class="meta-item">📧 ${user.email}</span>
+                    <span class="meta-item">📅 Registered: ${new Date(user.registered).toLocaleDateString()}</span>
+                </div>
+                <div class="card-footer">
+                    <button class="btn-outline" onclick="editUser(${user.id})">Edit</button>
+                    <button class="btn-outline" onclick="deleteUser(${user.id})">Delete</button>
+                </div>
+            </div>
+        `).join('');
+    } catch(e) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><h3>Error loading users</h3></div>';
+    }
+}
+
+async function loadAdminInternships() {
+    const container = document.getElementById('adminInternshipsCards');
+    container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    
+    try {
+        const internships = await fetch(API + '/internships').then(r => r.json());
+        container.innerHTML = internships.map(i => `
+            <div class="card">
+                <div class="card-top">
+                    <div class="card-company">${i.company}</div>
+                    <span class="badge ${i.status === 'OPEN' ? 'badge-open' : 'badge-closed'}">${i.status}</span>
+                </div>
+                <h3>${i.title}</h3>
+                <div class="card-meta">
+                    <span class="meta-item">📍 ${i.location}</span>
+                    <span class="meta-item">📅 Posted: ${new Date(i.postedDate).toLocaleDateString()}</span>
+                </div>
+                <div class="card-footer">
+                    <button class="btn-outline" onclick="editInternship(${i.id})">Edit</button>
+                    <button class="btn-outline" onclick="deleteInternship(${i.id})">Delete</button>
+                </div>
+            </div>
+        `).join('');
+    } catch(e) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><h3>Error loading internships</h3></div>';
+    }
+}
+
+async function loadAdminApplications() {
+    const container = document.getElementById('adminApplicationsCards');
+    container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    
+    try {
+        const applications = await fetch(API + '/applications').then(r => r.json());
+        container.innerHTML = applications.map(app => `
+            <div class="card">
+                <div class="card-top">
+                    <div class="card-company">${app.student.firstName} ${app.student.lastName}</div>
+                    <span class="badge badge-${app.status.toLowerCase()}">${app.status}</span>
+                </div>
+                <h3>${app.internship.title}</h3>
+                <div class="card-meta">
+                    <span class="meta-item">👤 ${app.student.email}</span>
+                    <span class="meta-item">📅 Applied: ${new Date(app.appliedDate).toLocaleDateString()}</span>
+                </div>
+                <div class="card-footer">
+                    <button class="btn-apply" onclick="viewApplication(${app.id})">View</button>
+                    <button class="btn-outline" onclick="deleteApplication(${app.id})">Delete</button>
+                </div>
+            </div>
+        `).join('');
+    } catch(e) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><h3>Error loading applications</h3></div>';
+    }
+}
+
+function exportData(type) {
+    toast(`Exporting ${type} data...`, 'info');
+    // In a real implementation, this would generate and download a CSV/Excel file
+    setTimeout(() => {
+        toast(`${type} data exported successfully!`, 'success');
+    }, 2000);
+}
+
+function showSystemLogs() {
+    toast('Opening system logs...', 'info');
+    // In a real implementation, this would show system logs
+}
+
+function clearCache() {
+    toast('Clearing system cache...', 'info');
+    // In a real implementation, this would clear the cache
+    setTimeout(() => {
+        toast('Cache cleared successfully!', 'success');
+    }, 1000);
+}
+
+function editUser(userId) {
+    toast(`Editing user ${userId}...`, 'info');
+}
+
+function deleteUser(userId) {
+    if (confirm('Are you sure you want to delete this user?')) {
+        toast(`Deleting user ${userId}...`, 'info');
+    }
+}
+
+let currentEditingInternshipId = null;
+
+async function editInternship(internshipId) {
+    try {
+        // Fetch internship details
+        const response = await fetch(API + '/internships/' + internshipId);
+        if (!response.ok) {
+            toast('Failed to fetch internship details', 'error');
+            return;
+        }
+        const internship = await response.json();
+        
+        // Store current editing ID
+        currentEditingInternshipId = internshipId;
+        
+        // Populate form fields
+        document.getElementById('editTitle').value = internship.title || '';
+        document.getElementById('editCompany').value = internship.company || '';
+        document.getElementById('editLocation').value = internship.location || '';
+        document.getElementById('editCategory').value = internship.category || '';
+        document.getElementById('editDuration').value = internship.duration || '';
+        document.getElementById('editRequirements').value = internship.requirements || '';
+        document.getElementById('editDescription').value = internship.description || '';
+        document.getElementById('editDeadline').value = internship.deadline ? new Date(internship.deadline).toISOString().split('T')[0] : '';
+        document.getElementById('editStipend').value = internship.stipend || '';
+        document.getElementById('editPaid').value = internship.paid ? 'true' : 'false';
+        document.getElementById('editStatus').value = internship.status || 'OPEN';
+        
+        // Show modal
+        document.getElementById('editInternshipModal').classList.remove('hidden');
+    } catch (error) {
+        console.error('Error loading internship for editing:', error);
+        toast('Error loading internship details', 'error');
+    }
+}
+
+function closeEditInternshipModal() {
+    document.getElementById('editInternshipModal').classList.add('hidden');
+    currentEditingInternshipId = null;
+}
+
+async function updateInternship() {
+    if (!currentEditingInternshipId) {
+        toast('No internship selected for editing', 'error');
+        return;
+    }
+    
+    try {
+        // Get form values
+        const updatedInternship = {
+            title: document.getElementById('editTitle').value.trim(),
+            company: document.getElementById('editCompany').value.trim(),
+            location: document.getElementById('editLocation').value.trim(),
+            category: document.getElementById('editCategory').value,
+            duration: document.getElementById('editDuration').value.trim(),
+            requirements: document.getElementById('editRequirements').value.trim(),
+            description: document.getElementById('editDescription').value.trim(),
+            deadline: document.getElementById('editDeadline').value ? new Date(document.getElementById('editDeadline').value).toISOString() : null,
+            stipend: parseFloat(document.getElementById('editStipend').value) || 0,
+            paid: document.getElementById('editPaid').value === 'true',
+            status: document.getElementById('editStatus').value
+        };
+        
+        // Validate required fields
+        if (!updatedInternship.title || !updatedInternship.company || !updatedInternship.location) {
+            toast('Please fill in all required fields', 'error');
+            return;
+        }
+        
+        // Send update request
+        const response = await fetch(API + '/internships/' + currentEditingInternshipId, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(updatedInternship)
+        });
+        
+        if (!response.ok) {
+            const errorData = await response.text();
+            console.error('Update error:', errorData);
+            toast('Failed to update internship', 'error');
+            return;
+        }
+        
+        // Success
+        toast('Internship updated successfully!', 'success');
+        closeEditInternshipModal();
+        
+        // Refresh the internships list
+        if (currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'COMPANY')) {
+            loadAdminInternships();
+        } else {
+            loadInternships();
+        }
+        
+    } catch (error) {
+        console.error('Error updating internship:', error);
+        toast('Error updating internship', 'error');
+    }
+}
+
+function deleteInternship(internshipId) {
+    if (confirm('Are you sure you want to delete this internship?')) {
+        toast(`Deleting internship ${internshipId}...`, 'info');
+    }
+}
+
+function viewApplication(applicationId) {
+    toast(`Viewing application ${applicationId}...`, 'info');
+}
+
+function deleteApplication(applicationId) {
+    if (confirm('Are you sure you want to delete this application?')) {
+        toast(`Deleting application ${applicationId}...`, 'info');
+    }
+}
+
+async function viewInternship(id) {
+    document.getElementById('internshipList').style.display = 'none';
+    const detail = document.getElementById('internshipDetail');
+    detail.classList.remove('hidden');
+    detail.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    try {
+        const i = await fetch(API + '/internships/' + id).then(r => r.json());
+        detail.innerHTML = `
+            <button class="btn-back" onclick="backToList()">← Back to Internships</button>
+            <div class="detail-header">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+                    <div>
+                        <div class="detail-company">${i.company}</div>
+                        <div class="detail-title">${i.title}</div>
+                        <div class="card-meta" style="margin-top:0.5rem;">
+                            <span class="meta-item">📍 ${i.location}</span>
+                            ${i.category ? `<span class="meta-item">🏷️ ${i.category}</span>` : ''}
+                            ${i.duration ? `<span class="meta-item">⏱️ ${i.duration}</span>` : ''}
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:0.75rem;align-items:center;">
+                        <span class="badge ${i.paid ? 'badge-paid' : 'badge-free'}">${i.paid ? '💰 Paid' + (i.stipend ? ' - ' + i.stipend.toLocaleString() + ' RWF/mo' : '') : 'Unpaid'}</span>
+                        <span class="badge badge-open">${i.status}</span>
+                    </div>
+                </div>
+                ${i.deadline ? `<div style="margin-top:1rem;font-size:0.85rem;color:var(--warn)">⏰ Application Deadline: <strong>${i.deadline}</strong></div>` : ''}
+            </div>
+            <div class="detail-body">
+                <div class="detail-section">
+                    <h4>About the Role</h4>
+                    <p>${i.description || 'No description provided.'}</p>
+                </div>
+                ${i.requirements ? `<div class="detail-section"><h4>Requirements</h4><p>${i.requirements}</p></div>` : ''}
+                <button class="btn-primary" style="max-width:300px;margin-top:1rem" onclick="openApply(${i.id})">🚀 Apply for this Internship</button>
+            </div>
+        `;
+    } catch(e) {
+        detail.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><h3>Error loading internship</h3></div>';
+    }
+}
+
+function backToList() {
+    document.getElementById('internshipDetail').classList.add('hidden');
+    document.getElementById('internshipList').style.display = '';
+}
+
+// ===================== STUDENTS =====================
+async function loadStudents() {
+    const tbody = document.getElementById('studentsTable');
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">Loading...</td></tr>';
+    try {
+        const students = await fetch(API + '/students').then(r => r.json());
+        if (!students.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">No students registered yet</td></tr>'; return; }
+        tbody.innerHTML = students.map(s => `
+            <tr>
+                <td><strong>${s.firstName} ${s.lastName}</strong><br><small style="color:var(--text3)">${s.email}</small></td>
+                <td>${s.university || '-'}</td>
+                <td>${s.major || '-'}</td>
+                <td>${s.yearOfStudy || '-'}</td>
+                <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.skills || '-'}</td>
+                <td><button class="btn-danger" onclick="deleteStudent(${s.id})">Delete</button></td>
+            </tr>
+        `).join('');
+    } catch(e) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--danger)">Error loading students</td></tr>';
+    }
+}
+
+async function registerStudent() {
+    const data = {
+        firstName: document.getElementById('sFirstName').value,
+        lastName: document.getElementById('sLastName').value,
+        email: document.getElementById('sEmail').value,
+        phone: document.getElementById('sPhone').value,
+        university: document.getElementById('sUniversity').value,
+        major: document.getElementById('sMajor').value,
+        yearOfStudy: document.getElementById('sYear').value,
+        skills: document.getElementById('sSkills').value,
+        bio: document.getElementById('sBio').value
+    };
+    if (!data.firstName || !data.lastName || !data.email) { toast('Please fill required fields', 'error'); return; }
+    try {
+        const res = await fetch(API + '/students/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+        const result = await res.json();
+        if (result.error) { toast(result.error, 'error'); return; }
+        toast(`Student registered! ID: ${result.id} — save your ID to apply for internships`, 'success');
+        closeModal('studentModal');
+        loadStudents();
+    } catch(e) { toast('Error registering student', 'error'); }
+}
+
+async function deleteStudent(id) {
+    if (!confirm('Delete this student?')) return;
+    await fetch(API + '/students/' + id, { method: 'DELETE' });
+    toast('Student deleted', 'info');
+    loadStudents();
+}
+
+// ===================== COMPANIES =====================
+async function loadCompanies() {
+    const tbody = document.getElementById('companiesTable');
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">Loading...</td></tr>';
+    try {
+        const companies = await fetch(API + '/companies').then(r => r.json());
+        if (!companies.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">No companies registered</td></tr>'; return; }
+        tbody.innerHTML = companies.map(c => `
+            <tr>
+                <td><strong>${c.name}</strong></td>
+                <td>${c.industry || '-'}</td>
+                <td>${c.location || '-'}</td>
+                <td>${c.size || '-'}</td>
+                <td>${c.email}</td>
+                <td><button class="btn-danger" onclick="deleteCompany(${c.id})">Delete</button></td>
+            </tr>
+        `).join('');
+    } catch(e) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--danger)">Error loading companies</td></tr>';
+    }
+}
+
+async function registerCompany() {
+    const data = {
+        name: document.getElementById('cName').value,
+        email: document.getElementById('cEmail').value,
+        industry: document.getElementById('cIndustry').value,
+        location: document.getElementById('cLocation').value,
+        website: document.getElementById('cWebsite').value,
+        description: document.getElementById('cDesc').value,
+        size: document.getElementById('cSize').value
+    };
+    if (!data.name || !data.email) { toast('Please fill required fields', 'error'); return; }
+    try {
+        const res = await fetch(API + '/companies/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+        const result = await res.json();
+        if (result.error) { toast(result.error, 'error'); return; }
+        toast('Company registered successfully!', 'success');
+        closeModal('companyModal');
+        loadCompanies();
+    } catch(e) { toast('Error registering company', 'error'); }
+}
+
+async function deleteCompany(id) {
+    if (!confirm('Delete this company?')) return;
+    await fetch(API + '/companies/' + id, { method: 'DELETE' });
+    toast('Company deleted', 'info');
+    loadCompanies();
+}
+
+// ===================== APPLICATIONS =====================
+async function loadApplications() {
+    const tbody = document.getElementById('applicationsTable');
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">Loading...</td></tr>';
+    try {
+        const apps = await fetch(API + '/applications').then(r => r.json());
+        if (!apps.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">No applications yet</td></tr>'; return; }
+        tbody.innerHTML = apps.map(a => `
+            <tr>
+                <td><strong>${a.student ? a.student.firstName + ' ' + a.student.lastName : '-'}</strong></td>
+                <td>${a.internship ? a.internship.title : '-'}</td>
+                <td>${a.internship ? a.internship.company : '-'}</td>
+                <td>${a.appliedDate || '-'}</td>
+                <td>
+                    <select class="status-select" onchange="updateStatus(${a.id}, this.value)">
+                        <option value="PENDING" ${a.status==='PENDING'?'selected':''}>⏳ Pending</option>
+                        <option value="REVIEWED" ${a.status==='REVIEWED'?'selected':''}>👁️ Reviewed</option>
+                        <option value="ACCEPTED" ${a.status==='ACCEPTED'?'selected':''}>✅ Accepted</option>
+                        <option value="REJECTED" ${a.status==='REJECTED'?'selected':''}>❌ Rejected</option>
+                    </select>
+                </td>
+                <td><button class="btn-danger" onclick="deleteApplication(${a.id})">Delete</button></td>
+            </tr>
+        `).join('');
+    } catch(e) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--danger)">Error loading applications</td></tr>';
+    }
+}
+
+async function updateStatus(id, status) {
+    await fetch(API + '/applications/' + id + '/status', { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({status}) });
+    toast('Status updated to ' + status, 'success');
+}
+
+async function deleteApplication(id) {
+    if (!confirm('Delete this application?')) return;
+    await fetch(API + '/applications/' + id, { method: 'DELETE' });
+    toast('Application deleted', 'info');
+    loadApplications();
+}
+
+// ===================== POST INTERNSHIP =====================
+async function postInternship() {
+    const data = {
+        title: document.getElementById('postTitle').value,
+        company: document.getElementById('postCompany').value,
+        location: document.getElementById('postLocation').value,
+        category: document.getElementById('postCategory').value,
+        duration: document.getElementById('postDuration').value,
+        deadline: document.getElementById('postDeadline').value || null,
+        paid: document.getElementById('postPaid').checked,
+        stipend: document.getElementById('postPaid').checked ? parseFloat(document.getElementById('postStipend').value) || null : null,
+        description: document.getElementById('postDescription').value,
+        requirements: document.getElementById('postRequirements').value,
+        status: 'OPEN'
+    };
+    if (!data.title || !data.company || !data.location) { toast('Please fill required fields', 'error'); return; }
+    try {
+        const res = await fetch(API + '/internships', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+        const result = await res.json();
+        toast('Internship posted successfully!', 'success');
+        ['postTitle','postCompany','postLocation','postDuration','postDescription','postRequirements','postStipend'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('postCategory').value = '';
+        document.getElementById('postPaid').checked = false;
+        document.getElementById('stipendField').style.display = 'none';
+        setTimeout(() => showPage('internships'), 1000);
+    } catch(e) { toast('Error posting internship', 'error'); }
+}
+
+function toggleStipend() {
+    document.getElementById('stipendField').style.display = document.getElementById('postPaid').checked ? 'block' : 'none';
+}
+
+// ===================== APPLY =====================
+function openApply(internshipId) {
+    document.getElementById('applyInternshipId').value = internshipId;
+    document.getElementById('applyCoverLetter').value = '';
+    document.getElementById('applyStudentId').value = '';
+    openModal('applyModal');
+}
+
+async function submitApplication() {
+    const studentId = document.getElementById('applyStudentId').value;
+    const internshipId = document.getElementById('applyInternshipId').value;
+    const coverLetter = document.getElementById('applyCoverLetter').value;
+    const documentFile = document.getElementById('applyDocument').files[0];
+    
+    if (!studentId) { toast('Please enter your Student ID', 'error'); return; }
+    
+    try {
+        const formData = new FormData();
+        formData.append('studentId', parseInt(studentId));
+        formData.append('internshipId', parseInt(internshipId));
+        formData.append('coverLetter', coverLetter);
+        if (documentFile) {
+            formData.append('document', documentFile);
+        }
+        
+        const res = await fetch(API + '/applications/apply', {
+            method: 'POST',
+            body: formData
+        });
+        const result = await res.json();
+        if (result.error) { toast(result.error, 'error'); return; }
+        toast('Application submitted successfully! 🎉', 'success');
+        closeModal('applyModal');
+        // Clear form
+        document.getElementById('applyStudentId').value = '';
+        document.getElementById('applyCoverLetter').value = '';
+        document.getElementById('applyDocument').value = '';
+    } catch(e) { toast('Error submitting application', 'error'); }
+}
+
+// ===================== UTILS =====================
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function toast(msg, type='info') {
+    const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.innerHTML = `<span>${icons[type]}</span> <span>${msg}</span>`;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.add('hidden'); });
+});
+
+// ===================== AUTHENTICATION =====================
+let currentUser = null;
+
+function login() {
+    const username = document.getElementById('loginUsername').value;
+    const password = document.getElementById('loginPassword').value;
+    
+    if (!username || !password) {
+        toast('Please enter username and password', 'error');
+        return;
+    }
+    
+    fetch(API + '/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            currentUser = data.user;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            toast('Login successful! Welcome ' + currentUser.firstName, 'success');
+            updateNavigation();
+            showPage('home');
+        } else {
+            toast(data.message || 'Login failed', 'error');
+        }
+    })
+    .catch(error => {
+        toast('Login failed. Please try again.', 'error');
+    });
+}
+
+function register() {
+    const firstName = document.getElementById('regFirstName').value;
+    const lastName = document.getElementById('regLastName').value;
+    const username = document.getElementById('regUsername').value;
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+    const role = document.getElementById('regRole').value;
+    
+    if (!username || !email || !password) {
+        toast('Please fill in all required fields', 'error');
+        return;
+    }
+    
+    fetch(API + '/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ firstName, lastName, username, email, password, role })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            toast('Registration successful! Please login.', 'success');
+            showPage('login');
+        } else {
+            toast(data.message || 'Registration failed', 'error');
+        }
+    })
+    .catch(error => {
+        toast('Registration failed. Please try again.', 'error');
+    });
+}
+
+function logout() {
+    currentUser = null;
+    localStorage.removeItem('currentUser');
+    toast('Logged out successfully', 'info');
+    updateNavigation();
+    showPage('home');
+}
+
+function updateNavigation() {
+    const navLinks = document.querySelector('.nav-links');
+    
+    if (currentUser) {
+        // Add logout button and hide login/register
+        if (!document.getElementById('logoutBtn')) {
+            const logoutBtn = document.createElement('button');
+            logoutBtn.id = 'logoutBtn';
+            logoutBtn.className = 'nav-btn';
+            logoutBtn.textContent = 'Logout (' + currentUser.firstName + ')';
+            logoutBtn.onclick = logout;
+            navLinks.appendChild(logoutBtn);
+        }
+        
+        // Hide login/register buttons and show dashboard buttons
+        const loginBtn = Array.from(navLinks.children).find(btn => btn.textContent === 'Login');
+        const registerBtn = Array.from(navLinks.children).find(btn => btn.textContent === 'Register');
+        const homeBtn = Array.from(navLinks.children).find(btn => btn.textContent === 'Home');
+        const internshipsBtn = Array.from(navLinks.children).find(btn => btn.textContent === 'Internships');
+        const studentsBtn = Array.from(navLinks.children).find(btn => btn.textContent === 'Students');
+        const companiesBtn = Array.from(navLinks.children).find(btn => btn.textContent === 'Companies');
+        const applicationsBtn = Array.from(navLinks.children).find(btn => btn.textContent === 'Applications');
+        const myApplicationsBtn = Array.from(navLinks.children).find(btn => btn.textContent === 'My Applications');
+        const companyDashboardBtn = Array.from(navLinks.children).find(btn => btn.textContent === 'Company Dashboard');
+        const adminDashboardBtn = Array.from(navLinks.children).find(btn => btn.textContent === 'Admin Dashboard');
+        const postBtn = Array.from(navLinks.children).find(btn => btn.textContent === 'Post Job');
+        
+        // Hide login/register buttons
+        if (loginBtn) loginBtn.style.display = 'none';
+        if (registerBtn) registerBtn.style.display = 'none';
+        
+        // Show basic navigation for logged in users
+        if (homeBtn) homeBtn.style.display = '';
+        if (internshipsBtn) internshipsBtn.style.display = '';
+        
+        // Admin can access everything
+        if (currentUser.role === 'ADMIN') {
+            if (studentsBtn) studentsBtn.style.display = '';
+            if (companiesBtn) companiesBtn.style.display = '';
+            if (applicationsBtn) applicationsBtn.style.display = '';
+            if (companyDashboardBtn) companyDashboardBtn.style.display = '';
+            if (adminDashboardBtn) adminDashboardBtn.style.display = '';
+            if (postBtn) postBtn.style.display = '';
+        }
+        // Company can post and view applications
+        else if (currentUser.role === 'COMPANY') {
+            if (studentsBtn) studentsBtn.style.display = 'none';
+            if (companiesBtn) companiesBtn.style.display = 'none';
+            if (applicationsBtn) applicationsBtn.style.display = '';
+            if (companyDashboardBtn) companyDashboardBtn.style.display = '';
+            if (postBtn) postBtn.style.display = '';
+        }
+        // Student can only view internships and their applications
+        else if (currentUser.role === 'STUDENT') {
+            if (studentsBtn) studentsBtn.style.display = 'none';
+            if (companiesBtn) companiesBtn.style.display = 'none';
+            if (applicationsBtn) applicationsBtn.style.display = 'none';
+            if (myApplicationsBtn) myApplicationsBtn.style.display = '';
+            if (postBtn) postBtn.style.display = 'none';
+        }
+    } else {
+        // Remove logout button if exists
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) logoutBtn.remove();
+        
+        // Hide all navigation buttons except Login and Register
+        const allBtns = navLinks.querySelectorAll('.nav-btn');
+        allBtns.forEach(btn => {
+            const text = btn.textContent;
+            if (text === 'Login' || text === 'Register') {
+                btn.style.display = '';
+            } else {
+                btn.style.display = 'none';
+            }
+        });
+    }
+}
+
+function checkAuth() {
+    const saved = localStorage.getItem('currentUser');
+    if (saved) {
+        currentUser = JSON.parse(saved);
+        updateNavigation();
+        showPage('home'); // Show home page if logged in
+    } else {
+        showPage('login'); // Show login page first if not authenticated
+    }
+}
+
+// Check authentication on page load
+checkAuth();
+</script>
+</body>
+</html>
